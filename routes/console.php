@@ -14,4 +14,6 @@ Schedule::command('tokens:prune-stale --days=30')
 
 Schedule::command('digest:send-weekly')
     ->weeklyOn(1, '08:00')
-    ->withoutOverlapping();          
+    ->withoutOverlapping();
+    
+Schedule::command('qa:prune-orphans')->weekly();    
