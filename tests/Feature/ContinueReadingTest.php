@@ -29,7 +29,6 @@ class ContinueReadingTest extends TestCase
             ->withCookie('last_post', (string) $post->id)
             ->get(route('dashboard'));
 
-        dump($response->viewData('lastPost')); // TEMPORARY: delete after reading the result
 
         $response->assertOk()
             ->assertSee(route('posts.show', $post->id));
