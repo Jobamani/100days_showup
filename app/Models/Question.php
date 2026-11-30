@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Models\Answer;
 use App\Models\Concerns\HasVotes;
 use App\Models\Concerns\HasComments;
+use Illuminate\Database\Eloquent\Builder;
 
 class Question extends Model
 {
@@ -62,5 +63,24 @@ class Question extends Model
     public function acceptedAnswer(): BelongsTo
     {
         return $this->belongsTo(Answer::class, 'accepted_answer_id');
+    }
+
+    public function scopeSearch(Builder $query, string $term): Builder
+    {
+        if ($query->getConnection()->getDriverName() === 'mysql') {
+            return $query
+                ->whereRaw('MATCH (questions.title, questions.body) AGAINST (? IN NATURAL LANGUAGE MODE)', [$term])
+                ->orderByRaw('MATCH (questions.title, questions.body) AGAINST (? IN NATURAL LANGUAGE MODE) DESC', [$term])
+                ->latest('questions.id');
+        }
+
+        // '!' is the escape character, so a user's %, _ and ! are matched literally.
+        $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $term).'%';
+
+        return $query
+            ->where(fn (Builder $q) => $q
+                ->whereRaw("questions.title LIKE ? ESCAPE '!'", [$like])
+                ->orWhereRaw("questions.body LIKE ? ESCAPE '!'", [$like]))
+            ->latest('questions.id');
     }
 }

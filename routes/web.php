@@ -10,6 +10,7 @@ use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\VoteController;
 use App\Http\Controllers\AcceptAnswerController;
 use App\Http\Controllers\CommentController;
+use App\Http\Controllers\SearchController;
 
 
 Route::get('/', [PostController::class, 'index'])->name('posts.index');
@@ -18,6 +19,9 @@ Route::get('/about', function () {
     return 'About page';
 });
 
+Route::get('/search', SearchController::class)
+    ->middleware('throttle:30,1,search')
+    ->name('search');
 
 Route::get('/dashboard', function (Request $request) {
     $lastPost = null;
@@ -90,6 +94,6 @@ Route::middleware(['auth', 'not-banned'])->group(function () {
 
     Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])
         ->whereNumber('comment')->name('comments.destroy');    
-});  
+});
 
 require __DIR__.'/auth.php';
