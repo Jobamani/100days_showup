@@ -11,6 +11,8 @@ use App\Http\Controllers\VoteController;
 use App\Http\Controllers\AcceptAnswerController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\TagController;
+
 
 
 Route::get('/', [PostController::class, 'index'])->name('posts.index');
@@ -22,6 +24,10 @@ Route::get('/about', function () {
 Route::get('/search', SearchController::class)
     ->middleware('throttle:30,1,search')
     ->name('search');
+
+Route::get('/tags/{tag:slug}', TagController::class)
+    ->middleware('throttle:60,1,tags')
+    ->name('tags.show');
 
 Route::get('/dashboard', function (Request $request) {
     $lastPost = null;

@@ -65,22 +65,34 @@ class Question extends Model
         return $this->belongsTo(Answer::class, 'accepted_answer_id');
     }
 
-    public function scopeSearch(Builder $query, string $term): Builder
+  public function scopeMatching(Builder $query, string $term): Builder
+{
+    if ($query->getConnection()->getDriverName() === 'mysql') {
+        return $query->whereRaw(
+            'MATCH (questions.title, questions.body) AGAINST (? IN NATURAL LANGUAGE MODE)',
+            [$term]
+        );
+    }
+
+    // '!' is the escape character, so a user's %, _ and ! are matched literally.
+    $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $term).'%';
+
+    return $query->where(fn (Builder $q) => $q
+        ->whereRaw("questions.title LIKE ? ESCAPE '!'", [$like])
+        ->orWhereRaw("questions.body LIKE ? ESCAPE '!'", [$like]));
+}
+
+  public function scopeSearch(Builder $query, string $term): Builder
     {
+        $query->matching($term);
+
         if ($query->getConnection()->getDriverName() === 'mysql') {
-            return $query
-                ->whereRaw('MATCH (questions.title, questions.body) AGAINST (? IN NATURAL LANGUAGE MODE)', [$term])
-                ->orderByRaw('MATCH (questions.title, questions.body) AGAINST (? IN NATURAL LANGUAGE MODE) DESC', [$term])
-                ->latest('questions.id');
+            $query->orderByRaw(
+                'MATCH (questions.title, questions.body) AGAINST (? IN NATURAL LANGUAGE MODE) DESC',
+                [$term]
+            );
         }
 
-        // '!' is the escape character, so a user's %, _ and ! are matched literally.
-        $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $term).'%';
-
-        return $query
-            ->where(fn (Builder $q) => $q
-                ->whereRaw("questions.title LIKE ? ESCAPE '!'", [$like])
-                ->orWhereRaw("questions.body LIKE ? ESCAPE '!'", [$like]))
-            ->latest('questions.id');
+        return $query->latest('questions.id');
     }
 }

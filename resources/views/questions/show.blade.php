@@ -31,7 +31,7 @@
                 @if ($question->tags->isNotEmpty())
                     <div class="mt-4 flex flex-wrap gap-2">
                         @foreach ($question->tags as $tag)
-                            <x-tag-pill :tag="$tag" />
+                            <x-tag-pill :tag="$tag" :link="true" />
                         @endforeach
                     </div>
                 @endif
