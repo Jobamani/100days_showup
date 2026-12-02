@@ -30,7 +30,9 @@ class UserProfileController extends Controller
         $stats = [
             'questions' => $user->questions_count,
             'answers' => $user->answers_count,
-            'accepted' => Question::whereIn('accepted_answer_id', $user->answers()->select('id'))->count(),
+            'accepted' => $user->answers()
+                        ->join('questions', 'questions.accepted_answer_id', '=', 'answers.id')
+                        ->count(),
         ];
 
         $questions = $user->questions()
