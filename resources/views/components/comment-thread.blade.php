@@ -4,7 +4,7 @@
     @foreach ($comments as $comment)
         <div class="text-ink" data-comment-id="{{ $comment->id }}">
             {{ $comment->body }}
-            <span class="text-muted">— {{ $comment->user->name }} · {{ $comment->created_at->diffForHumans() }}</span>
+            <span class="text-muted">— <a href="{{ $comment->user->profileUrl() }}" class="hover:text-accent">{{ $comment->user->name }}</a> · {{ $comment->created_at->diffForHumans() }}</span>
             @if (auth()->id() === $comment->user_id)
                 <form method="POST" action="{{ route('comments.destroy', $comment) }}" class="inline">
                     @csrf

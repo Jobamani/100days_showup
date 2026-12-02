@@ -12,6 +12,7 @@ use App\Http\Controllers\AcceptAnswerController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\TagController;
+use App\Http\Controllers\UserProfileController;
 
 
 
@@ -28,6 +29,10 @@ Route::get('/search', SearchController::class)
 Route::get('/tags/{tag:slug}', TagController::class)
     ->middleware('throttle:60,1,tags')
     ->name('tags.show');
+
+Route::get('/users/{user}/{slug?}', UserProfileController::class)
+    ->middleware('throttle:60,1,profiles')
+    ->name('users.show');    
 
 Route::get('/dashboard', function (Request $request) {
     $lastPost = null;

@@ -13,6 +13,7 @@ use App\Support\FeedCache;
 use App\Models\Answer;
 use App\Models\Question;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class User extends Authenticatable
 {
@@ -94,4 +95,15 @@ class User extends Authenticatable
 
     public function questions(): HasMany { return $this->hasMany(Question::class); }
     public function answers(): HasMany   { return $this->hasMany(Answer::class); }
+
+    public function profileUrl(): string
+{
+    $params = ['user' => $this->id];
+
+    if (($slug = Str::slug($this->name)) !== '') {
+        $params['slug'] = $slug;
+    }
+
+    return route('users.show', $params);
+}
 }

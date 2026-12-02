@@ -23,7 +23,7 @@
             <div class="min-w-0 flex-1">
                 <h1 class="font-display text-2xl font-bold text-ink">{{ $question->title }}</h1>
                 <p class="mt-1 text-sm text-muted">
-                    asked by {{ $question->user->name }} · {{ $question->created_at->diffForHumans() }}
+                    asked by <a href="{{ $question->user->profileUrl() }}" class="hover:text-accent">{{ $question->user->name }}</a> · {{ $question->created_at->diffForHumans() }}
                 </p>
 
                 <div class="markdown mt-4 text-ink">{{ \App\Support\Markdown::render($question->body) }}</div>
@@ -64,7 +64,7 @@
 
                     <div class="markdown text-ink">{{ \App\Support\Markdown::render($answer->body) }}</div>
                     <p class="mt-3 text-sm text-muted">
-                        answered by {{ $answer->user->name }} · {{ $answer->created_at->diffForHumans() }}
+                        answered by <a href="{{ $answer->user->profileUrl() }}" class="hover:text-accent">{{ $answer->user->name }}</a> · {{ $answer->created_at->diffForHumans() }}
                     </p>
 
                     @auth
