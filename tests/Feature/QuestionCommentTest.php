@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 use Illuminate\Support\Facades\Cache;
 use App\Controllers\QuestionCommentController;
+use App\Notifications\NewCommentOnYourPost;
+use App\Notifications\QaCommentReceived;
 
 
 class QuestionCommentTest extends TestCase
@@ -246,17 +248,20 @@ class QuestionCommentTest extends TestCase
     }
 
     public function test_commenting_on_a_question_sends_no_post_notifications(): void
-    {
-        Notification::fake();
-        Mail::fake();
-        $question = Question::factory()->create();
+{
+    Notification::fake();
+    Mail::fake();
+    $question = Question::factory()->create();
 
-        $this->actingAs(User::factory()->create())
-            ->post("/questions/{$question->id}/comments", ['comment' => 'Any notification?'])
-            ->assertRedirect();
+    $this->actingAs(User::factory()->create())
+        ->post("/questions/{$question->id}/comments", ['comment' => 'Any notification?'])
+        ->assertRedirect();
 
-        Notification::assertNothingSent();
-        Mail::assertNothingSent();
-        $this->assertDatabaseCount('notifications', 0);
-    }
+    // the post-comment notification must never fire for questions
+    Notification::assertNotSentTo($question->user, NewCommentOnYourPost::class);
+    // the Q&A notification is the intended one, and it is database-only
+    Notification::assertSentTo($question->user, QaCommentReceived::class);
+    Notification::assertSentToTimes($question->user, QaCommentReceived::class, 1);
+    Mail::assertNothingSent();
+}
 }

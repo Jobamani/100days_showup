@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\Question;
 use App\Models\Concerns\HasVotes;
 use App\Models\Concerns\HasComments;
+use App\Events\AnswerCreated;
 
 
 
@@ -18,6 +19,10 @@ class Answer extends Model
     use HasFactory, HasVotes, HasComments;
 
     protected $fillable = ['body'];
+
+    protected $dispatchesEvents = [
+        'created' => AnswerCreated::class,
+    ];
 
     public function question(): BelongsTo
     {
