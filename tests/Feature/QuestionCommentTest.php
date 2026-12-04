@@ -227,6 +227,9 @@ class QuestionCommentTest extends TestCase
             return count(DB::getQueryLog());
         };
 
+        // warm-up: the first logged-in page view fills the unread-badge cache
+        $this->actingAs($viewer)->get($this->page($question))->assertOk();
+
         $before = $count();
 
         Comment::factory()->count(5)->for($question, 'commentable')->create();

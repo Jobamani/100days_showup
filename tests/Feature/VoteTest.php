@@ -33,6 +33,9 @@ class VoteTest extends TestCase
 
     private function queryCount(string $url): int
     {
+         // warm-up: the first page view fills the unread-badge cache
+        $this->get($url)->assertOk();
+
         DB::flushQueryLog();
         DB::enableQueryLog();
         $this->get($url)->assertOk();
