@@ -13,6 +13,9 @@ use App\Http\Controllers\CommentController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\UserProfileController;
+use App\Http\Controllers\InboxController;
+use App\Http\Controllers\MarkAllNotificationsReadController;
+use App\Http\Controllers\MarkNotificationReadController;
 
 
 
@@ -104,7 +107,13 @@ Route::middleware(['auth', 'not-banned'])->group(function () {
         ->whereNumber('answer')->middleware('throttle:10,1,comments')->name('answers.comments.store');
 
     Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])
-        ->whereNumber('comment')->name('comments.destroy');    
+        ->whereNumber('comment')->name('comments.destroy');
+        
+    Route::get('/inbox', InboxController::class)->name('inbox.index');
+    Route::post('/inbox/read-all', MarkAllNotificationsReadController::class)
+        ->middleware('throttle:60,1,inbox')->name('inbox.read-all');
+    Route::post('/inbox/{id}/read', MarkNotificationReadController::class)
+        ->middleware('throttle:60,1,inbox')->name('inbox.read');    
 });
 
 require __DIR__.'/auth.php';

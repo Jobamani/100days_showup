@@ -14,6 +14,7 @@ use App\Models\Answer;
 use App\Models\Question;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Cache;
 
 class User extends Authenticatable
 {
@@ -97,13 +98,32 @@ class User extends Authenticatable
     public function answers(): HasMany   { return $this->hasMany(Answer::class); }
 
     public function profileUrl(): string
-{
-    $params = ['user' => $this->id];
+    {
+        $params = ['user' => $this->id];
 
-    if (($slug = Str::slug($this->name)) !== '') {
-        $params['slug'] = $slug;
+        if (($slug = Str::slug($this->name)) !== '') {
+            $params['slug'] = $slug;
+        }
+
+        return route('users.show', $params);
     }
 
-    return route('users.show', $params);
-}
+    public static function unreadInboxKey(int $id): string
+    {
+        return "inbox:unread:{$id}";
+    }
+
+    public function unreadInboxCount(): int
+    {
+        return Cache::remember(
+            self::unreadInboxKey($this->id),
+            now()->addMinutes(10),
+            fn () => $this->unreadNotifications()->count(),
+        );
+    }
+
+    public function forgetUnreadInboxCount(): void
+    {
+        Cache::forget(self::unreadInboxKey($this->id));
+    }
 }

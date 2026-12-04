@@ -22,7 +22,12 @@
                         <x-nav-link :href="route('questions.create')" :active="request()->routeIs('questions.create')">
                             {{ __('Ask') }}
                         </x-nav-link>
-                    @endauth
+                        <x-nav-link :href="route('inbox.index')" :active="request()->routeIs('inbox.*')">
+                            {{ __('Inbox') }}<x-inbox-badge :count="$inboxUnread" />
+                        </x-nav-link>
+                    @endauth             
+                    
+                    
                 </div>
             </div>
 
@@ -88,6 +93,11 @@
             @auth
                 <x-responsive-nav-link :href="route('questions.create')" :active="request()->routeIs('questions.create')">
                     {{ __('Ask') }}
+                </x-responsive-nav-link>
+            @endauth
+            @auth
+                <x-responsive-nav-link :href="route('inbox.index')" :active="request()->routeIs('inbox.*')">
+                    {{ __('Inbox') }}<x-inbox-badge :count="$inboxUnread" />
                 </x-responsive-nav-link>
             @endauth
         </div>

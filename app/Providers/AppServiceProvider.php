@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use App\Models\Answer;
 use App\Models\Question;
+use Illuminate\Support\Facades\View;
 
 
 class AppServiceProvider extends ServiceProvider
@@ -62,5 +63,9 @@ class AppServiceProvider extends ServiceProvider
             'question' => Question::class,
             'answer'   => Answer::class,
         ]);
+
+        View::composer('layouts.navigation', function ($view) {
+            $view->with('inboxUnread', auth()->user()?->unreadInboxCount() ?? 0);
+        });
     }
 }
