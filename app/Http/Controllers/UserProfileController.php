@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use App\Support\Reputation;
 
 class UserProfileController extends Controller
 {
@@ -33,6 +34,7 @@ class UserProfileController extends Controller
             'accepted' => $user->answers()
                         ->join('questions', 'questions.accepted_answer_id', '=', 'answers.id')
                         ->count(),
+            'reputation' => Reputation::for($user),            
         ];
 
         $questions = $user->questions()

@@ -15,8 +15,8 @@
             </div>
         </header>
 
-        <div class="grid grid-cols-3 gap-3 text-center">
-            @foreach (['questions' => 'Questions', 'answers' => 'Answers', 'accepted' => 'Accepted'] as $key => $label)
+        <div class="grid grid-cols-2 gap-3 text-center sm:grid-cols-4">
+             @foreach (['questions' => 'Questions', 'answers' => 'Answers', 'accepted' => 'Accepted', 'reputation' => 'Reputation'] as $key => $label)
                 <x-card>
                     <p class="font-display text-2xl text-ink" data-stat="{{ $key }}">{{ $stats[$key] }}</p>
                     <p class="text-xs text-muted">{{ $label }}</p>

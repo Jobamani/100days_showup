@@ -124,9 +124,10 @@ class UserProfileTest extends TestCase
         $theirs = $this->answerBy($other, $mineQuestion);
         $mineQuestion->forceFill(['accepted_answer_id' => $theirs->id])->save();
 
+        $stats = $this->profile($user)->assertOk()->viewData('stats');
         $this->assertSame(
             ['questions' => 3, 'answers' => 3, 'accepted' => 1],
-            $this->profile($user)->assertOk()->viewData('stats')
+            \Illuminate\Support\Arr::except($stats, 'reputation')            
         );
     }
 

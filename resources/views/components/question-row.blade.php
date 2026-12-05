@@ -11,4 +11,7 @@
             <x-tag-pill :tag="$tag" :link="true" />
         @endforeach
     </div>
+    @if (($rep = $question->user?->reputation) !== null)
+        <span class="text-muted" data-reputation="{{ $rep }}" title="Reputation">· {{ number_format($rep) }}</span>
+    @endif
 </x-card>

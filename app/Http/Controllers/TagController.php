@@ -6,6 +6,7 @@ use App\Models\Tag;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
+use App\Support\Reputation;
 
 class TagController extends Controller
 {
@@ -29,7 +30,8 @@ class TagController extends Controller
 
         $questions = $tag->questions()
             ->when($term !== '', fn ($query) => $query->matching($term))
-            ->with(['user', 'tags'])
+            //->with(['user', 'tags'])
+            ->with(['user' => fn ($q) => $q->withReputation(), 'tags'])
             ->withCount('answers')
             ->withSum('votes as score', 'value')
             ->when($sort === 'votes', fn ($query) => $query->orderByRaw('COALESCE(score, 0) DESC'))

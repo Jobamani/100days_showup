@@ -15,6 +15,10 @@ use App\Models\Question;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use App\Support\Reputation;
+
 
 class User extends Authenticatable
 {
@@ -125,5 +129,20 @@ class User extends Authenticatable
     public function forgetUnreadInboxCount(): void
     {
         Cache::forget(self::unreadInboxKey($this->id));
+    }
+
+    public function scopeWithReputation(Builder $query): Builder
+    {
+        if (is_null($query->getQuery()->columns)) {
+            $query->select('users.*');
+        }
+
+        return $query->selectRaw('('.Reputation::sql('users.id').') as reputation');
+    }
+
+    // null when the scope wasn't used, so a forgotten withReputation() can never lazy-query per row
+    protected function reputation(): Attribute
+    {
+        return Attribute::get(fn ($value) => $value === null ? null : max(0, (int) $value));
     }
 }

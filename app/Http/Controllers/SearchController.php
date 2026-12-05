@@ -6,6 +6,7 @@ use App\Models\Question;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
+use App\Support\Reputation;
 
 class SearchController extends Controller
 {
@@ -30,7 +31,8 @@ class SearchController extends Controller
             ? null
             : Question::query()
                 ->search($term)
-                ->with(['user', 'tags'])
+                //->with(['user', 'tags'])
+                ->with(['user' => fn ($q) => $q->withReputation(), 'tags'])
                 ->withCount('answers')
                 ->withSum('votes as score', 'value')
                 ->paginate(10)
