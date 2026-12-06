@@ -37,6 +37,9 @@ class Post extends Model
         });
          static::saved(fn () => \App\Support\FeedCache::bump());
          static::deleted(fn () => \App\Support\FeedCache::bump());
+         static::deleting(function (Post $post) {
+            $post->comments()->delete();
+        });
     }
 
     protected function title(): Attribute
