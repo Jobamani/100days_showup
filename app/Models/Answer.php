@@ -10,13 +10,14 @@ use App\Models\Question;
 use App\Models\Concerns\HasVotes;
 use App\Models\Concerns\HasComments;
 use App\Events\AnswerCreated;
+use App\Models\Concerns\HasReports;
 
 
 
 
 class Answer extends Model
 {
-    use HasFactory, HasVotes, HasComments;
+    use HasFactory, HasVotes, HasComments, HasReports;
 
     protected $fillable = ['body'];
 

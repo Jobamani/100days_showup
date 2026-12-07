@@ -12,6 +12,9 @@
                     <button type="submit" class="text-muted hover:text-accent">delete</button>
                 </form>
             @endif
+            @if (auth()->check() && auth()->id() !== $comment->user_id)
+                <x-report-form :action="route('comments.report', $comment)" />
+            @endif
         </div>
     @endforeach
 

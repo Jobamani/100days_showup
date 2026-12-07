@@ -16,6 +16,7 @@ use App\Http\Controllers\UserProfileController;
 use App\Http\Controllers\InboxController;
 use App\Http\Controllers\MarkAllNotificationsReadController;
 use App\Http\Controllers\MarkNotificationReadController;
+use App\Http\Controllers\ReportController;
 
 
 
@@ -113,7 +114,13 @@ Route::middleware(['auth', 'not-banned'])->group(function () {
     Route::post('/inbox/read-all', MarkAllNotificationsReadController::class)
         ->middleware('throttle:60,1,inbox')->name('inbox.read-all');
     Route::post('/inbox/{id}/read', MarkNotificationReadController::class)
-        ->middleware('throttle:60,1,inbox')->name('inbox.read');    
+        ->middleware('throttle:60,1,inbox')->name('inbox.read');
+        
+    Route::middleware('throttle:10,1,reports')->group(function () {
+        Route::post('/questions/{question}/report', [ReportController::class, 'question'])->name('questions.report');
+        Route::post('/answers/{answer}/report', [ReportController::class, 'answer'])->name('answers.report');
+        Route::post('/comments/{comment}/report', [ReportController::class, 'comment'])->name('comments.report');
+    });    
 });
 
 require __DIR__.'/auth.php';

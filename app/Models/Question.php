@@ -14,10 +14,12 @@ use App\Models\Answer;
 use App\Models\Concerns\HasVotes;
 use App\Models\Concerns\HasComments;
 use Illuminate\Database\Eloquent\Builder;
+use App\Models\Concerns\HasReports;
+
 
 class Question extends Model
 {
-    use HasFactory, HasVotes, HasComments;
+    use HasFactory, HasVotes, HasComments, HasReports;
 
     protected $fillable = ['title', 'body'];
 

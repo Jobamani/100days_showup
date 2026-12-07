@@ -25,6 +25,9 @@
                 <p class="mt-1 text-sm text-muted">
                     asked by <a href="{{ $question->user->profileUrl() }}" class="hover:text-accent">{{ $question->user->name }}</a> · {{ $question->created_at->diffForHumans() }}
                 </p>
+                @if (auth()->check() && auth()->id() !== $question->user_id)
+                    <x-report-form :action="route('questions.report', $question)" />
+                @endif
 
                 <div class="markdown mt-4 text-ink">{{ \App\Support\Markdown::render($question->body) }}</div>
 
@@ -66,6 +69,9 @@
                     <p class="mt-3 text-sm text-muted">
                         answered by <a href="{{ $answer->user->profileUrl() }}" class="hover:text-accent">{{ $answer->user->name }}</a> · {{ $answer->created_at->diffForHumans() }}
                     </p>
+                    @if (auth()->check() && auth()->id() !== $answer->user_id)
+                        <x-report-form :action="route('answers.report', $answer)" />
+                    @endif
 
                     @auth
                         @if (auth()->id() === $question->user_id)

@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use App\Models\Answer;
 use App\Models\Question;
 use Illuminate\Support\Facades\View;
+use App\Models\Comment;
 
 
 class AppServiceProvider extends ServiceProvider
@@ -62,6 +63,7 @@ class AppServiceProvider extends ServiceProvider
         Relation::morphMap([
             'question' => Question::class,
             'answer'   => Answer::class,
+            'comment' => Comment::class,
         ]);
 
         View::composer('layouts.navigation', function ($view) {
