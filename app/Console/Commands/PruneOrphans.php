@@ -7,18 +7,19 @@ use App\Models\Comment;
 use App\Models\Question;
 use App\Models\Vote;
 use Illuminate\Console\Command;
+use App\Models\Post;
 
 class PruneOrphans extends Command
 {
     protected $signature = 'qa:prune-orphans {--dry-run : only report what would be deleted}';
-
-    protected $description = 'Delete votes and comments whose question or answer no longer exists';
+    
+    protected $description = 'Delete votes and comments whose question, answer or post no longer exists';
 
     public function handle(): int
     {
-        $total = 0;
+        $total = 0;        
 
-        foreach ([Question::class, Answer::class] as $targetClass) {
+        foreach ([Question::class, Answer::class, Post::class] as $targetClass) {        
             $target = new $targetClass;
 
             foreach ([Vote::class => 'votable', Comment::class => 'commentable'] as $modelClass => $name) {
