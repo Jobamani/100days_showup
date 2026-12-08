@@ -40,6 +40,8 @@ class AppServiceProvider extends ServiceProvider
             return $user->hasRole(Role::Admin , Role::Editor);
         });
 
+        Gate::define('moderate', fn (User $user) => $user->isAdmin());
+
         RateLimiter::for('api', fn (Request $request) =>
             Limit::perMinute(60)->by($request->user('sanctum')?->id ?: $request->ip())
         );

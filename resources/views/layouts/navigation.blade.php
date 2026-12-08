@@ -26,7 +26,11 @@
                             {{ __('Inbox') }}<x-inbox-badge :count="$inboxUnread" />
                         </x-nav-link>
                     @endauth             
-                    
+                    @can('moderate')
+                        <x-nav-link :href="route('admin.reports.index')" :active="request()->routeIs('admin.reports.*')">
+                            {{ __('Reports') }}
+                        </x-nav-link>
+                    @endcan
                     
                 </div>
             </div>
@@ -100,6 +104,11 @@
                     {{ __('Inbox') }}<x-inbox-badge :count="$inboxUnread" />
                 </x-responsive-nav-link>
             @endauth
+            @can('moderate')
+                <x-responsive-nav-link :href="route('admin.reports.index')" :active="request()->routeIs('admin.reports.*')">
+                    {{ __('Reports') }}
+                </x-responsive-nav-link>
+            @endcan
         </div>
 
         <div class="px-4 pb-3">

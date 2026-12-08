@@ -7,9 +7,11 @@ use App\Enums\ReportStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Report extends Model
 {
+    use HasFactory;
     // reporter, status and resolution are set by code, never by the form
     protected $fillable = ['reason', 'details'];
 

@@ -17,6 +17,7 @@ use App\Http\Controllers\InboxController;
 use App\Http\Controllers\MarkAllNotificationsReadController;
 use App\Http\Controllers\MarkNotificationReadController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\AdminReportController;
 
 
 
@@ -72,6 +73,13 @@ Route::get('/posts/{id}', [PostController::class, 'show'])->name('posts.show');
 Route::get('/questions/{question}/{slug?}', [QuestionController::class, 'show'])
     ->whereNumber('question')
     ->name('questions.show');
+
+Route::middleware(['auth', 'not-banned', 'can:moderate'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
+    });    
 
 Route::middleware(['auth', 'not-banned'])->group(function () {
     // posts/create, store, edit, update, destroy, comments, profile routes
