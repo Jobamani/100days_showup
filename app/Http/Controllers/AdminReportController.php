@@ -18,13 +18,20 @@ class AdminReportController extends Controller
 
         $status = $filters['status'] ?? ReportStatus::Open->value;
 
-        $reports = Report::query()
-            ->with(['user:id,name', 'reportable'])
+        $reports = Report::query()           
+            ->with([
+                'user:id,name',
+                'reportable' => fn ($morph) => $morph->morphWith([
+                    \App\Models\Question::class => ['user'],
+                    \App\Models\Answer::class => ['user'],
+                    \App\Models\Comment::class => ['user'],
+                ]),
+            ])    
             ->when($status !== 'all', fn ($query) => $query->where('status', $status))
             ->latest()
             ->latest('id')
             ->paginate(20)
-            ->withQueryString();
+            ->withQueryString();        
 
         return view('admin.reports.index', compact('reports', 'status'));
     }

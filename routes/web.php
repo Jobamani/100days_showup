@@ -18,6 +18,8 @@ use App\Http\Controllers\MarkAllNotificationsReadController;
 use App\Http\Controllers\MarkNotificationReadController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\AdminReportController;
+use App\Http\Controllers\AdminUserBanController;
+use App\Http\Controllers\AdminReportActionController;
 
 
 
@@ -79,6 +81,13 @@ Route::middleware(['auth', 'not-banned', 'can:moderate'])
     ->name('admin.')
     ->group(function () {
         Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
+
+        Route::middleware('throttle:30,1,moderation')->group(function () {
+            Route::post('/reports/{report}/dismiss', [AdminReportActionController::class, 'dismiss'])->name('reports.dismiss');
+            Route::post('/reports/{report}/remove', [AdminReportActionController::class, 'remove'])->name('reports.remove');
+            Route::post('/reports/{report}/ban-author', [AdminReportActionController::class, 'ban'])->name('reports.ban');
+            Route::delete('/users/{user}/ban', [AdminUserBanController::class, 'destroy'])->name('users.unban');
+        });
     });    
 
 Route::middleware(['auth', 'not-banned'])->group(function () {
