@@ -30,7 +30,10 @@
                         <x-nav-link :href="route('admin.reports.index')" :active="request()->routeIs('admin.reports.*')">
                             {{ __('Reports') }}
                         </x-nav-link>
-                    @endcan
+                        <x-nav-link :href="route('admin.audit.index')" :active="request()->routeIs('admin.audit.*')">
+                        {{ __('Audit log') }}
+                    </x-nav-link>
+                    @endcan                    
                     
                 </div>
             </div>
@@ -108,7 +111,10 @@
                 <x-responsive-nav-link :href="route('admin.reports.index')" :active="request()->routeIs('admin.reports.*')">
                     {{ __('Reports') }}
                 </x-responsive-nav-link>
-            @endcan
+                <x-nav-link :href="route('admin.audit.index')" :active="request()->routeIs('admin.audit.*')">
+                    {{ __('Audit log') }}
+                </x-nav-link>
+            @endcan            
         </div>
 
         <div class="px-4 pb-3">

@@ -8,24 +8,47 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use App\Enums\AuditAction;
+use App\Models\AuditLog;
+use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Model;
 
 class AdminReportActionController extends Controller
 {
     public function dismiss(Request $request, Report $report): RedirectResponse
     {
-        // no policy check on purpose: a double click is the normal case, so say "already resolved"
-        $closed = $report->resolve(ReportStatus::Dismissed, $request->user());
+        $closed = DB::transaction(function () use ($request, $report) {
+            $closed = $report->resolve(ReportStatus::Dismissed, $request->user());
+
+            if ($closed) {   // a double click resolves nothing, so it logs nothing
+                AuditLog::record($request->user(), AuditAction::ReportDismissed, ['report_id' => $report->id]);
+            }
+
+            return $closed;
+        });
 
         return back()->with('status', $closed ? 'Report dismissed.' : 'This report was already resolved.');
     }
 
-    public function remove(Request $request, Report $report): RedirectResponse
+   public function remove(Request $request, Report $report): RedirectResponse
     {
         Gate::authorize('resolve', $report);
 
         DB::transaction(function () use ($request, $report) {
-            // the model's deleting hooks already clean up votes and comments
-            $report->reportable?->delete();
+            $target = $report->reportable;
+
+            // logged first, while the content still exists to be snapshotted
+            AuditLog::record($request->user(), AuditAction::ContentRemoved, [
+                'report_id' => $report->id,
+                'subject_type' => $report->reportable_type,
+                'subject_id' => $report->reportable_id,
+                'target_user_id' => $target?->user_id,
+                'meta' => $target === null
+                    ? ['reason' => $report->reason->value, 'already_gone' => true]
+                    : ['reason' => $report->reason->value, 'excerpt' => $this->excerpt($target)],
+            ]);
+
+            $target?->delete();
 
             Report::query()
                 ->where('reportable_type', $report->reportable_type)
@@ -56,8 +79,20 @@ class AdminReportActionController extends Controller
         DB::transaction(function () use ($request, $report, $author) {
             $author->forceFill(['banned_at' => now()])->save();
             $report->resolve(ReportStatus::Actioned, $request->user());
+            AuditLog::record($request->user(), AuditAction::UserBanned, [
+                'report_id' => $report->id,
+                'target_user_id' => $author->id,
+                'meta' => ['reason' => $report->reason->value],
+            ]);
         });
 
         return back()->with('status', "{$author->name} was banned.");
     }
+
+    private function excerpt(Model $target): string
+{
+    $text = $target instanceof \App\Models\Question ? $target->title : $target->body;
+
+    return Str::limit($text, 197);   // 197 + "..." = 200 at most
+}
 }

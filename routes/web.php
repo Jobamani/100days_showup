@@ -20,6 +20,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\AdminReportController;
 use App\Http\Controllers\AdminUserBanController;
 use App\Http\Controllers\AdminReportActionController;
+use App\Http\Controllers\AdminAuditLogController;
 
 
 
@@ -88,6 +89,7 @@ Route::middleware(['auth', 'not-banned', 'can:moderate'])
             Route::post('/reports/{report}/ban-author', [AdminReportActionController::class, 'ban'])->name('reports.ban');
             Route::delete('/users/{user}/ban', [AdminUserBanController::class, 'destroy'])->name('users.unban');
         });
+        Route::get('/audit-log', [AdminAuditLogController::class, 'index'])->name('audit.index');  
     });    
 
 Route::middleware(['auth', 'not-banned'])->group(function () {
