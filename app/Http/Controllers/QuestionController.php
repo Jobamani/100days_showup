@@ -39,7 +39,9 @@ class QuestionController extends Controller
             'answers.comments' => fn ($query) => $query->oldest()->orderBy('id'),
             'answers.comments.user',
             ]);
-
+        if (! $question->canBeSeenBy($request->user())) {
+            return view('questions.hidden');
+        }
         // the viewer's own votes on this page: one query, whatever the number of answers
         $myVotes = $request->user()
             ? Vote::where('user_id', $request->user()->id)

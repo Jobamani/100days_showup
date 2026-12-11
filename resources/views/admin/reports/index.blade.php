@@ -75,6 +75,9 @@
                         @endif
                     </div>
                     <span class="shrink-0 text-xs text-muted">{{ ucfirst($report->status->value) }}</span>
+                    @if ($target?->isHidden())
+                        <span class="shrink-0 text-xs font-semibold text-accent">Auto-hidden</span>
+                    @endif
                 </div>
             </x-card>
         @empty

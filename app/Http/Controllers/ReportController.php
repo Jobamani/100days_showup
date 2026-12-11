@@ -8,6 +8,9 @@ use App\Models\Comment;
 use App\Models\Question;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
+use App\Models\Report;
+use App\Support\ModerationVisibility;
+use Illuminate\Support\Facades\DB;
 
 class ReportController extends Controller
 {
@@ -36,10 +39,21 @@ class ReportController extends Controller
         $already = $reportable->reports()->where('user_id', $user->id)->exists();
 
         if (! $already) {
+            abort_if(
+                Report::where('user_id', $user->id)->where('created_at', '>=', now()->subDay())->count()
+                    >= (int) config('moderation.daily_report_cap'),
+                429,
+                'You have reached today\'s report limit.',
+            );
+
             try {
-                $report = $reportable->reports()->make($request->validated());
-                $report->user()->associate($user);
-                $report->save();
+                DB::transaction(function () use ($request, $reportable, $user) {
+                    $report = $reportable->reports()->make($request->validated());
+                    $report->user()->associate($user);
+                    $report->save();
+
+                    ModerationVisibility::refresh($reportable);
+                });
             } catch (UniqueConstraintViolationException) {
                 $already = true;
             }

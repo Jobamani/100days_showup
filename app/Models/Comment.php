@@ -8,11 +8,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Events\CommentCreated;
 use App\Models\Concerns\HasReports;
+use App\Models\Concerns\Hideable;
 
 
 class Comment extends Model
 {
-    use HasFactory, HasReports;
+    use HasFactory, HasReports, Hideable;
 
     protected $fillable = ['commentable_id', 'commentable_type', 'user_id', 'body'];
 

@@ -37,7 +37,7 @@ class UserProfileController extends Controller
             'reputation' => Reputation::for($user),            
         ];
 
-        $questions = $user->questions()
+        $questions = $user->questions()->visible()
             ->with(['user', 'tags'])
             ->withCount('answers')
             ->withSum('votes as score', 'value')

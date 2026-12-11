@@ -12,6 +12,10 @@
         <div class="rounded-md border border-line bg-surface p-3 text-sm text-ink">{{ $message }}</div>
     @enderror
 
+    @if ($question->isHidden())
+        <p class="rounded border border-line px-3 py-2 text-sm text-muted">Hidden pending review. Only you and moderators can see this.</p>
+    @endif
+
     <x-card>
         <div class="flex gap-4">
             <x-vote-box kind="question"
@@ -48,6 +52,10 @@
     </h2>
 
        @foreach ($question->answers as $answer)
+        @if (! $answer->canBeSeenBy(auth()->user()))
+            <x-card><p class="italic text-muted">[hidden pending review]</p></x-card>
+            @continue
+        @endif
         @php($isAccepted = $question->accepted_answer_id === $answer->id)
 
         <x-card id="answer-{{ $answer->id }}"

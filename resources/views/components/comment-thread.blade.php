@@ -2,6 +2,10 @@
 
 <div class="mt-4 space-y-1 border-t border-line pt-3 text-sm" data-comments>
     @foreach ($comments as $comment)
+        @if (! $comment->canBeSeenBy(auth()->user()))
+            <div class="italic text-muted" data-comment-id="{{ $comment->id }}">[hidden pending review]</div>
+            @continue
+        @endif
         <div class="text-ink" data-comment-id="{{ $comment->id }}">
             {{ $comment->body }}
             <span class="text-muted">— <a href="{{ $comment->user->profileUrl() }}" class="hover:text-accent">{{ $comment->user->name }}</a> · {{ $comment->created_at->diffForHumans() }}</span>

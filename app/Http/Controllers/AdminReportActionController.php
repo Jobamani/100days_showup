@@ -12,6 +12,7 @@ use App\Enums\AuditAction;
 use App\Models\AuditLog;
 use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Model;
+use App\Support\ModerationVisibility;
 
 class AdminReportActionController extends Controller
 {
@@ -19,6 +20,10 @@ class AdminReportActionController extends Controller
     {
         $closed = DB::transaction(function () use ($request, $report) {
             $closed = $report->resolve(ReportStatus::Dismissed, $request->user());
+
+            if ($closed && $report->reportable) {
+                ModerationVisibility::refresh($report->reportable);
+            }
 
             if ($closed) {   // a double click resolves nothing, so it logs nothing
                 AuditLog::record($request->user(), AuditAction::ReportDismissed, ['report_id' => $report->id]);
@@ -79,6 +84,7 @@ class AdminReportActionController extends Controller
         DB::transaction(function () use ($request, $report, $author) {
             $author->forceFill(['banned_at' => now()])->save();
             $report->resolve(ReportStatus::Actioned, $request->user());
+            ModerationVisibility::refresh($report->reportable);
             AuditLog::record($request->user(), AuditAction::UserBanned, [
                 'report_id' => $report->id,
                 'target_user_id' => $author->id,

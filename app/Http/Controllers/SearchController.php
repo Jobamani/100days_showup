@@ -30,6 +30,7 @@ class SearchController extends Controller
         $questions = $term === ''
             ? null
             : Question::query()
+                ->visible()
                 ->search($term)
                 //->with(['user', 'tags'])
                 ->with(['user' => fn ($q) => $q->withReputation(), 'tags'])

@@ -28,7 +28,7 @@ class TagController extends Controller
 
         $term = (! $validator->fails() && is_string($raw)) ? trim($raw) : '';
 
-        $questions = $tag->questions()
+        $questions = $tag->questions()->visible()
             ->when($term !== '', fn ($query) => $query->matching($term))
             //->with(['user', 'tags'])
             ->with(['user' => fn ($q) => $q->withReputation(), 'tags'])

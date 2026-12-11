@@ -29,14 +29,24 @@ class AuditLog extends Model
 
     public static function record(User $actor, AuditAction $action, array $attrs = []): self
     {
+        return static::write($actor->id, $actor->name, $action, $attrs);
+    }
+
+    public static function recordSystem(AuditAction $action, array $attrs = []): self
+    {
+        return static::write(null, 'system', $action, $attrs);
+    }
+
+    private static function write(?int $actorId, string $actorName, AuditAction $action, array $attrs): self
+    {
         $log = new static;
         $log->forceFill([
-            'actor_id' => $actor->id,
-            'actor_name' => $actor->name,
+            'actor_id' => $actorId,
+            'actor_name' => $actorName,
             'action' => $action,
             ...Arr::only($attrs, ['report_id', 'subject_type', 'subject_id', 'target_user_id', 'meta']),
         ])->save();
 
         return $log;
-    }
+}
 }

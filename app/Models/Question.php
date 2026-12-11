@@ -15,11 +15,13 @@ use App\Models\Concerns\HasVotes;
 use App\Models\Concerns\HasComments;
 use Illuminate\Database\Eloquent\Builder;
 use App\Models\Concerns\HasReports;
+use App\Models\Concerns\Hideable;
+
 
 
 class Question extends Model
 {
-    use HasFactory, HasVotes, HasComments, HasReports;
+    use HasFactory, HasVotes, HasComments, HasReports, Hideable;
 
     protected $fillable = ['title', 'body'];
 
