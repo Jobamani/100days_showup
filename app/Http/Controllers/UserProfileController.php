@@ -26,13 +26,19 @@ class UserProfileController extends Controller
             return redirect($url, 301);
         }
 
-        $user->loadCount(['questions', 'answers']);
+        $user->loadCount([
+            'questions' => fn ($query) => $query->visible(),
+            'answers' => fn ($query) => $query->visible()
+                ->whereHas('question', fn ($q) => $q->visible()),
+        ]);
 
         $stats = [
             'questions' => $user->questions_count,
             'answers' => $user->answers_count,
             'accepted' => $user->answers()
                         ->join('questions', 'questions.accepted_answer_id', '=', 'answers.id')
+                        ->visible()
+                        ->whereNull('questions.hidden_at')
                         ->count(),
             'reputation' => Reputation::for($user),            
         ];
@@ -45,7 +51,8 @@ class UserProfileController extends Controller
             ->paginate(10, ['*'], 'questions_page')
             ->withQueryString();
 
-        $answers = $user->answers()
+        $answers = $user->answers()->visible()
+            ->whereHas('question', fn ($query) => $query->visible())
             ->with('question:id,title,slug,accepted_answer_id')
             ->withSum('votes as score', 'value')
             ->latest('id')

@@ -50,14 +50,14 @@ Route::get('/dashboard', function (Request $request) {
     }
 
     return view('dashboard', ['lastPost' => $lastPost]);
-})->middleware(['auth', 'verified'])->name('dashboard');
+})->middleware(['auth', 'not-banned', 'verified'])->name('dashboard');
 
 Route::get('/admin/dashboard', function () {
     return 'Admin area';
-})->middleware(['auth', 'can:manage-tags']);
+})->middleware(['auth', 'not-banned', 'can:manage-tags']);
 
 // Posts: write actions require login. These must come BEFORE /posts/{id}
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'not-banned'])->group(function () {
     Route::get('/posts/create', [PostController::class, 'create'])->name('posts.create');
     Route::post('/posts', [PostController::class, 'store'])->name('posts.store');
     Route::get('/posts/{id}/edit', [PostController::class, 'edit'])->name('posts.edit');
@@ -91,7 +91,6 @@ Route::middleware(['auth', 'not-banned', 'can:moderate'])
         });
         Route::get('/audit-log', [AdminAuditLogController::class, 'index'])->name('audit.index');  
     });    
-
 Route::middleware(['auth', 'not-banned'])->group(function () {
     // posts/create, store, edit, update, destroy, comments, profile routes
     Route::get('/questions/create', [QuestionController::class, 'create'])->name('questions.create');
@@ -100,46 +99,50 @@ Route::middleware(['auth', 'not-banned'])->group(function () {
         ->middleware('throttle:5,1,questions')
         ->name('questions.store');
 
-    Route::post('/questions/{question}/answers', [AnswerController::class, 'store'])
-        ->whereNumber('question')
-        ->middleware('throttle:10,1,answers')
-        ->name('questions.answers.store');
+    // writes on content: refused with a 404 when the user cannot see that content
+    Route::middleware('content-visible')->group(function () {
+        Route::post('/questions/{question}/answers', [AnswerController::class, 'store'])
+            ->whereNumber('question')
+            ->middleware('throttle:10,1,answers')
+            ->name('questions.answers.store');
 
-    Route::post('/questions/{question}/vote', [VoteController::class, 'question'])
-        ->whereNumber('question')
-        ->middleware('throttle:20,1,votes')
-        ->name('questions.vote');
+        Route::post('/questions/{question}/vote', [VoteController::class, 'question'])
+            ->whereNumber('question')
+            ->middleware('throttle:20,1,votes')
+            ->name('questions.vote');
 
-    Route::post('/answers/{answer}/vote', [VoteController::class, 'answer'])
-        ->whereNumber('answer')
-        ->middleware('throttle:20,1,votes')
-        ->name('answers.vote'); 
+        Route::post('/answers/{answer}/vote', [VoteController::class, 'answer'])
+            ->whereNumber('answer')
+            ->middleware('throttle:20,1,votes')
+            ->name('answers.vote');
 
-    Route::post('/answers/{answer}/accept', AcceptAnswerController::class)
-        ->whereNumber('answer')
-        ->middleware('throttle:30,1,accept')
-        ->name('answers.accept');
-        
-    Route::post('/questions/{question}/comments', [CommentController::class, 'question'])
-    ->whereNumber('question')->middleware('throttle:10,1,comments')->name('questions.comments.store');
+        Route::post('/answers/{answer}/accept', AcceptAnswerController::class)
+            ->whereNumber('answer')
+            ->middleware('throttle:30,1,accept')
+            ->name('answers.accept');
 
-    Route::post('/answers/{answer}/comments', [CommentController::class, 'answer'])
-        ->whereNumber('answer')->middleware('throttle:10,1,comments')->name('answers.comments.store');
+        Route::post('/questions/{question}/comments', [CommentController::class, 'question'])
+            ->whereNumber('question')->middleware('throttle:10,1,comments')->name('questions.comments.store');
 
-    Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])
-        ->whereNumber('comment')->name('comments.destroy');
-        
+        Route::post('/answers/{answer}/comments', [CommentController::class, 'answer'])
+            ->whereNumber('answer')->middleware('throttle:10,1,comments')->name('answers.comments.store');
+
+        Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])
+            ->whereNumber('comment')->name('comments.destroy');
+    });
+
     Route::get('/inbox', InboxController::class)->name('inbox.index');
     Route::post('/inbox/read-all', MarkAllNotificationsReadController::class)
         ->middleware('throttle:60,1,inbox')->name('inbox.read-all');
     Route::post('/inbox/{id}/read', MarkNotificationReadController::class)
         ->middleware('throttle:60,1,inbox')->name('inbox.read');
-        
+
+    // reporting stays open on hidden content: later reports still count
     Route::middleware('throttle:10,1,reports')->group(function () {
         Route::post('/questions/{question}/report', [ReportController::class, 'question'])->name('questions.report');
         Route::post('/answers/{answer}/report', [ReportController::class, 'answer'])->name('answers.report');
         Route::post('/comments/{comment}/report', [ReportController::class, 'comment'])->name('comments.report');
-    });    
+    });
 });
 
 require __DIR__.'/auth.php';
