@@ -20,6 +20,9 @@ class QuestionController extends Controller
     }
    public function show(Request $request, Question $question, ?string $slug = null)
     {
+        if (! $question->canBeSeenBy($request->user())) {
+            return view('questions.hidden');
+        }
         if (($slug ?? '') !== $question->slug) {
             return redirect()->route('questions.show', [$question, $question->slug], 301);
         }
