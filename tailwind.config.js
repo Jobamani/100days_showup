@@ -24,12 +24,13 @@ export default {
                 ink: 'rgb(var(--ink) / <alpha-value>)',
                 muted: 'rgb(var(--muted) / <alpha-value>)',
                 line: 'rgb(var(--line) / <alpha-value>)',
-                header: 'rgb(var(--header) / <alpha-value>)',
+                header: 'rgb(var(--header) / <alpha-value>)',                
                 accent: {
-                    DEFAULT: 'rgb(var(--accent) / <alpha-value>)', // text and links, lighter in dark mode
-                    fill: '#C2381F',   // button background, same in both modes
-                    hover: '#A52E18',
+                    DEFAULT: 'rgb(var(--accent) / <alpha-value>)',
+                    fill: 'rgb(var(--accent-fill) / <alpha-value>)',
+                    hover: 'rgb(var(--accent-hover) / <alpha-value>)',
                 },
+
             },
         },
     },

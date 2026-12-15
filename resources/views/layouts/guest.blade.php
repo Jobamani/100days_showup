@@ -13,15 +13,20 @@
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
         <!-- Scripts -->
-        @vite(['resources/css/app.css', 'resources/js/app.js'])       
+        @vite(['resources/css/app.css', 'resources/js/app.js'])   
+        <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">    
     </head>
         <body class="font-sans antialiased bg-page text-ink">
-            <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0">
-                <div>
-                    <a href="/">
-                        <x-application-logo class="w-20 h-20 fill-current text-muted" />
-                    </a>
-                </div>
+            <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0">                
+            <div>
+                <a href="{{ url('/') }}" class="flex flex-col items-center gap-2 no-underline">
+                    <x-application-logo icon-size="64" />
+
+                    <span class="text-sm text-muted">
+                        Write. Share. Connect.
+                    </span>
+                </a>
+            </div>
 
                 <div class="w-full sm:max-w-md mt-6 px-6 py-4 bg-surface border border-line shadow-sm overflow-hidden sm:rounded-lg">
                     {{ $slot }}

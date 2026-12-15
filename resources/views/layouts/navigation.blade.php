@@ -1,12 +1,14 @@
 <nav x-data="{ open: false }" class="bg-header text-white border-b border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
-            <div class="flex">
+            <div class="flex">                
                 <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}">
-                        <x-application-logo class="block h-9 w-auto fill-current text-white" />
+                    <a href="{{ route('dashboard') }}"
+                    class="flex items-center gap-2 no-underline">
+                        <x-application-logo icon-size="40" :show-name="true" :light="true" />
                     </a>
                 </div>
+            </div>
 
                 <div class="hidden gap-8 sm:-my-px sm:ms-10 sm:flex">
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
@@ -36,7 +38,7 @@
                     @endcan                    
                     
                 </div>
-            </div>
+            
 
             <div class="hidden sm:flex sm:items-center sm:ms-6 gap-4">
                 <x-theme-toggle />
