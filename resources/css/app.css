@@ -44,4 +44,25 @@
     .markdown pre { @apply overflow-x-auto rounded-md bg-page p-3 text-sm; }
     .markdown pre code { @apply bg-transparent p-0; }
     .markdown blockquote { @apply border-s-4 border-line ps-4 text-muted; }
+
+    .page-container {
+        @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8;
+    }
+
+    .form-label {
+        @apply block text-sm font-medium text-ink mb-1.5;
+    }
+
+    .form-hint {
+        @apply mt-1 text-sm text-muted;
+    }
+
+    .btn-primary {
+        @apply inline-flex items-center justify-center rounded-md
+               bg-accent-fill px-4 py-2 text-sm font-semibold text-white
+               transition duration-200 hover:bg-accent-hover
+               focus:outline-none focus:ring-2 focus:ring-accent
+               focus:ring-offset-2 focus:ring-offset-page
+               disabled:cursor-not-allowed disabled:opacity-50;
+    }
 }

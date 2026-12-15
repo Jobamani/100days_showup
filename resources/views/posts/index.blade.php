@@ -133,8 +133,7 @@
                         <div class="flex flex-wrap items-center gap-2 text-xs text-muted">
                             <span>{{ $featuredPost->created_at->diffForHumans() }}</span>
                             <span>·</span>
-                            <span>{{ $featuredPost->comments_count }}
-                                {{ Str::plural('comment', $featuredPost->comments_count) }}</span>
+                            <span>{{ $featuredPost->comments_count }} {{ Str::plural('comment', $featuredPost->comments_count) }}</span>
                         </div>
 
                         <h3 class="mt-3 font-display text-2xl font-bold leading-tight text-ink sm:text-3xl">

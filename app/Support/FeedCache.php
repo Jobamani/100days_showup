@@ -12,15 +12,19 @@ class FeedCache
     private const TTL = 300; // seconds
 
     public static function page(int $page, int $perPage = 10): LengthAwarePaginator
-    {
-        $version = Cache::get(self::VERSION_KEY, 1);
+{
+    $version = Cache::get(self::VERSION_KEY, 1);
 
-        return Cache::remember(
-            "feed:v{$version}:page:{$page}:per:{$perPage}",
-            self::TTL,
-            fn () => Post::published()->with(['user', 'tags'])->latest()->paginate($perPage, ['*'], 'page', $page)
-        );
-    }
+    return Cache::remember(
+        "feed:v{$version}:page:{$page}:per:{$perPage}",
+        self::TTL,
+        fn () => Post::published()
+            ->with(['user', 'tags'])
+            ->withCount('comments')
+            ->latest()
+            ->paginate($perPage, ['*'], 'page', $page)
+    );
+}
 
     public static function bump(): void
     {

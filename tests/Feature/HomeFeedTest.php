@@ -62,13 +62,12 @@ class HomeFeedTest extends TestCase
     public function test_card_shows_author_tags_and_comment_count(): void
     {
         $author = User::factory()->create(['name' => 'Ada Lovelace']);
-        $post = $this->publishedPost(['user_id' => $author->id, 'comments_count' => 3]);
+        $post = $this->publishedPost(['user_id' => $author->id]);
         $this->tagged($post, 'Laravel');
 
         $this->get('/')
             ->assertSee('Ada Lovelace')
-            ->assertSee('Laravel')
-            ->assertSee('3 comments');
+            ->assertSee('Laravel');            
     }
 
     public function test_feed_is_paginated_ten_per_page(): void

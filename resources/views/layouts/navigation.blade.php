@@ -1,14 +1,13 @@
 <nav x-data="{ open: false }" class="bg-header text-white border-b border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-            <div class="flex">                
+        <div class="flex justify-between h-16">                            
                 <div class="shrink-0 flex items-center">
                     <a href="{{ route('dashboard') }}"
                     class="flex items-center gap-2 no-underline">
                         <x-application-logo icon-size="40" :show-name="true" :light="true" />
                     </a>
                 </div>
-            </div>
+            
 
                 <div class="hidden gap-8 sm:-my-px sm:ms-10 sm:flex">
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
@@ -110,12 +109,9 @@
                 </x-responsive-nav-link>
             @endauth
             @can('moderate')
-                <x-responsive-nav-link :href="route('admin.reports.index')" :active="request()->routeIs('admin.reports.*')">
-                    {{ __('Reports') }}
-                </x-responsive-nav-link>
-                <x-nav-link :href="route('admin.audit.index')" :active="request()->routeIs('admin.audit.*')">
+                <x-responsive-nav-link :href="route('admin.audit.index')" :active="request()->routeIs('admin.audit.*')">
                     {{ __('Audit log') }}
-                </x-nav-link>
+                </x-responsive-nav-link>
             @endcan            
         </div>
 
