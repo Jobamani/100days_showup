@@ -14,7 +14,7 @@ class Post extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['user_id', 'title', 'slug', 'body', 'image', 'featured','published'];
+    protected $fillable = ['user_id', 'title', 'slug', 'body', 'image', 'image_disk', 'featured','published'];
 
     // public function comments()
     // {

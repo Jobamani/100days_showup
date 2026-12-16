@@ -9,7 +9,19 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <x-card class="flex items-center gap-4">
                 @if (auth()->user()->avatar)
-                    <img src="{{ asset('storage/' . auth()->user()->avatar) }}" alt="" class="h-16 w-16 rounded-full object-cover">
+                    @php
+                        $user = auth()->user();
+                        $disk = $user->avatar_disk ?? 'public';
+                        $storage = \Illuminate\Support\Facades\Storage::disk($disk);
+
+                        $avatarUrl = $disk === 'public'
+                            ? $storage->url($user->avatar)
+                            : $storage->temporaryUrl($user->avatar, now()->addMinutes(10));
+                    @endphp
+
+                    <img src="{{ $avatarUrl }}"
+                        alt=""
+                        class="h-16 w-16 rounded-full object-cover">
                 @endif
                 <div>
                     <p class="font-semibold text-ink">{{ auth()->user()->name }}</p>

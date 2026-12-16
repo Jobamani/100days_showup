@@ -3,9 +3,18 @@
 @section('content')
     <div class="mx-auto max-w-3xl space-y-8">
         <header class="flex items-start gap-4">
-            @if ($user->avatar)
-                <img src="{{ asset('storage/'.$user->avatar) }}" alt="" class="h-16 w-16 rounded-full object-cover">
-            @endif
+            @php
+                $disk = $user->avatar_disk ?? 'public';
+                $storage = \Illuminate\Support\Facades\Storage::disk($disk);
+
+                $avatarUrl = $disk === 'public'
+                    ? $storage->url($user->avatar)
+                    : $storage->temporaryUrl($user->avatar, now()->addMinutes(10));
+            @endphp
+
+            <img src="{{ $avatarUrl }}"
+                alt=""
+                class="h-16 w-16 rounded-full object-cover">
             <div>
                 <h1 class="font-display text-2xl text-ink"><a href="{{ $user->profileUrl() }}" class="hover:text-accent">{{ $user->name }}</a></h1>
                 <p class="text-sm text-muted">Member since {{ $user->created_at->format('M Y') }}</p>

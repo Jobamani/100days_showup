@@ -39,8 +39,12 @@ class RegisteredUserController extends Controller
         ]);
 
         $avatarPath = null;
+        $avatarDisk = null;
+
         if ($request->hasFile('avatar')) {
-            $avatarPath = $request->file('avatar')->store('avatars', 'public');
+            $avatarDisk = config('filesystems.media_disk');
+
+            $avatarPath = $request->file('avatar')->store('avatars', $avatarDisk);
         }
 
         $user = User::create([
@@ -49,6 +53,7 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($request->password),
             'bio' => $request->bio,
             'avatar' => $avatarPath,
+            'avatar_disk' => $avatarDisk ?? 'public',            
         ]);
 
         event(new Registered($user));

@@ -91,19 +91,30 @@ class PostWriteApiTest extends TestCase
         $this->assertDatabaseCount('posts', 0);
     }
 
+   
     public function test_post_can_be_created_with_an_image(): void
     {
-        Storage::fake('public');
+        $disk = config('filesystems.media_disk');
+
+        Storage::fake($disk);
+
         Sanctum::actingAs(User::factory()->create(), ['posts:write']);
 
         $this->post(
             '/api/v1/posts',
-            $this->validPayload(['image' => UploadedFile::fake()->image('cover.jpg')]),
+            $this->validPayload([
+                'image' => UploadedFile::fake()->image('cover.jpg'),
+            ]),
             ['Accept' => 'application/json']
         )->assertCreated();
 
-        Storage::disk('public')->assertExists(Post::first()->image);
+        $post = Post::firstOrFail();
+
+        $this->assertEquals($disk, $post->image_disk);
+
+        Storage::disk($disk)->assertExists($post->image);
     }
+
 
     // ---------- update ----------
 

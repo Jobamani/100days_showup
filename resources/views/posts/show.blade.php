@@ -16,7 +16,18 @@
         @endif
 
         @if ($post->image)
-            <img src="{{ asset('storage/' . $post->image) }}" alt="{{ $post->title }}" class="mt-4 w-full rounded-md border border-line">
+            @php
+                $disk = $post->image_disk ?? 'public';
+                $storage = \Illuminate\Support\Facades\Storage::disk($disk);
+
+                $imageUrl = $disk === 'public'
+                    ? $storage->url($post->image)
+                    : $storage->temporaryUrl($post->image, now()->addMinutes(10));
+            @endphp
+
+            <img src="{{ $imageUrl }}"
+                alt="{{ $post->title }}"
+                class="mt-4 w-full rounded-md border border-line">
         @endif
 
         <div class="mt-4 whitespace-pre-line text-ink">{{ $post->body }}</div>

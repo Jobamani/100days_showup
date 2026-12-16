@@ -30,9 +30,13 @@ class PostController extends Controller
     public function store(StorePostRequest $request)
     {      
         $validated = $request->validated();
-         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('posts', 'public');
+        if ($request->hasFile('image')) {
+            $disk = config('filesystems.media_disk');
+
+            $path = $request->file('image')->store('posts', $disk);
+
             $validated['image'] = $path;
+            $validated['image_disk'] = $disk;
         }
 
         $validated['user_id'] = auth()->id(); // hardcoded until auth exists, Week 5
@@ -85,9 +89,13 @@ class PostController extends Controller
         $post = Post::findOrFail($id);
         $this->authorize('update', $post);
         $validated = $request->validated();
-
         if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')->store('posts', 'public');
+            $disk = config('filesystems.media_disk');
+
+            $path = $request->file('image')->store('posts', $disk);
+
+            $validated['image'] = $path;
+            $validated['image_disk'] = $disk;
         }
 
         $post->update($validated);

@@ -42,7 +42,10 @@ class PostController extends Controller
         $data = $request->validated();
 
         if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('posts', 'public');
+            $disk = config('filesystems.media_disk');
+
+            $data['image'] = $request->file('image')->store('posts', $disk);
+            $data['image_disk'] = $disk;
         }
 
         $data['user_id'] = $request->user()->id;   // never from client input
@@ -61,7 +64,10 @@ class PostController extends Controller
         $data = $request->validated();
 
         if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('posts', 'public');
+            $disk = config('filesystems.media_disk');
+
+            $data['image'] = $request->file('image')->store('posts', $disk);
+            $data['image_disk'] = $disk;
         }
 
         $post->update($data);
