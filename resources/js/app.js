@@ -1,4 +1,5 @@
 import './bootstrap';
+import './post-comments';
 
 import Alpine from 'alpinejs';
 

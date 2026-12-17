@@ -56,30 +56,56 @@
             </div>
         @endauth
     </x-card>
-
+   
     <x-card>
-        <h2 class="font-semibold text-ink">Comments ({{ $post->comments->count() }})</h2>
+        <h2 class="font-semibold text-ink">
+            Comments (<span id="comments-count">{{ $post->comments->count() }}</span>)
+        </h2>
 
-        <div class="mt-3 divide-y divide-line">
+        <div id="comments-list"  data-post-id="{{ $post->id }}" class="mt-3 divide-y divide-line">
             @forelse ($post->comments as $comment)
-                <div class="py-3">
-                    <p class="text-sm font-semibold text-ink">{{ $comment->user->name }}</p>
-                    <p class="mt-1 text-sm text-ink">{{ $comment->body }}</p>
+                <div class="py-3" data-comment-id="{{ $comment->id }}">
+                    <p class="text-sm font-semibold text-ink">
+                        {{ $comment->user->name }}
+                    </p>
+
+                    <p class="mt-1 text-sm text-ink">
+                        {{ $comment->body }}
+                    </p>
                 </div>
             @empty
-                <p class="py-3 text-sm text-muted">No comments yet.</p>
+                <p id="no-comments" class="py-3 text-sm text-muted">
+                    No comments yet.
+                </p>
             @endforelse
         </div>
 
         @auth
-            <form action="{{ route('comments.store', $post->id) }}" method="POST" class="mt-4 space-y-3">
+            <form
+                action="{{ route('comments.store', $post->id) }}"
+                method="POST"
+                class="mt-4 space-y-3"
+            >
                 @csrf
-                <x-textarea name="body" rows="3" class="block w-full" placeholder="Add a comment..."></x-textarea>
+
+                <x-textarea
+                    name="body"
+                    rows="3"
+                    class="block w-full"
+                    placeholder="Add a comment..."
+                ></x-textarea>
+
                 <x-primary-button>Comment</x-primary-button>
             </form>
         @else
-            <p class="mt-4 text-sm text-muted"><a href="{{ route('login') }}" class="text-accent hover:underline">Log in</a> to comment.</p>
+            <p class="mt-4 text-sm text-muted">
+                <a href="{{ route('login') }}" class="text-accent hover:underline">
+                    Log in
+                </a>
+                to comment.
+            </p>
         @endauth
     </x-card>
 </div>
+
 @endsection
