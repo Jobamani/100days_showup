@@ -10,6 +10,7 @@ use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Http\Requests\StorePostRequest;
 use App\Support\FeedCache;
+use App\Support\TagParser;
 
 
 class PostController extends Controller
@@ -46,8 +47,9 @@ class PostController extends Controller
         $post =Post::create($validated);
         // session(['last_post' => $validated]);
 
-        if ($request->filled('tags')) {
-            $tagNames = array_map('trim', explode(',', $request->input('tags')));
+        $tagNames = TagParser::parse($validated['tags'] ?? null);
+
+        if ($tagNames) {
             $tagIds = [];
 
             foreach ($tagNames as $name) {
@@ -55,6 +57,7 @@ class PostController extends Controller
                     ['slug' => Str::slug($name)],
                     ['name' => $name]
                 );
+
                 $tagIds[] = $tag->id;
             }
 
@@ -106,9 +109,19 @@ class PostController extends Controller
 
     public function storeComment(Request $request, $id)
     {
-        $request->validate(['body' => 'required|min:3']);
+        $post = Post::findOrFail($id);
 
-        Post::findOrFail($id)->comments()->create([
+        // Apply the same visibility rule as the show method.
+        abort_unless(
+            $post->published || auth()->id() === $post->user_id,
+            404
+        );
+
+        $request->validate([
+            'body' => 'required|min:3',
+        ]);
+
+        $post->comments()->create([
             'user_id' => auth()->id(),
             'body' => $request->input('body'),
         ]);

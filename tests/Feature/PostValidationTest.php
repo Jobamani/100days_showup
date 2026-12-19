@@ -62,4 +62,33 @@ class PostValidationTest extends TestCase
 
         $this->assertDatabaseCount('posts', 0);
     }
+
+        public function test_invalid_tags_are_rejected(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->post(route('posts.store'), [
+                'title' => 'Valid post title',
+                'body' => 'This body is long enough.',
+                'tags' => 'one,two,three,four,five,six',
+            ])
+            ->assertSessionHasErrors('tags');
+
+        $this->assertDatabaseCount('posts', 0);
+    }
+
+    public function test_tags_are_optional_when_creating_a_post(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->post(route('posts.store'), [
+                'title' => 'Valid post title',
+                'body' => 'This body is long enough.',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('posts', 1);
+    }
 }

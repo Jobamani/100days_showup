@@ -49,4 +49,23 @@ class CommentTest extends TestCase
 
         $this->assertDatabaseCount('comments', 0);
     }
+
+    public function test_other_users_cannot_comment_on_an_unpublished_post(): void
+    {
+        $author = User::factory()->create();
+        $otherUser = User::factory()->create();
+
+        $draft = Post::factory()->create([
+            'published' => false,
+            'user_id' => $author->id,
+        ]);
+
+        $this->actingAs($otherUser)
+            ->post(route('comments.store', $draft->id), [
+                'body' => 'I should not be able to comment here.',
+            ])
+            ->assertNotFound();
+
+        $this->assertDatabaseCount('comments', 0);
+    }
 }

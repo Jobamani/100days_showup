@@ -40,7 +40,9 @@ class PostTest extends TestCase
 
    public function test_logged_in_user_can_create_a_post(): void
     {
+        $disk = config('filesystems.media_disk');
         Storage::fake('public');
+        Storage::fake($disk);
 
         $user = User::factory()->create();
 

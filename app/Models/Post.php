@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Comment;
 use App\Models\User;
 
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Builder;
 class Post extends Model
 {
     use HasFactory;
+    private ?array $previousImage = null;
 
     protected $fillable = ['user_id', 'title', 'slug', 'body', 'image', 'image_disk', 'featured','published'];
 
@@ -29,18 +31,44 @@ class Post extends Model
     }
 
     protected static function booted(): void
-    {
-        static::updating(function (Post $post) {
-            if ($post->isDirty('body')) {
-                $post->summary = null;
-            }
-        });
-         static::saved(fn () => \App\Support\FeedCache::bump());
-         static::deleted(fn () => \App\Support\FeedCache::bump());
-         static::deleting(function (Post $post) {
-            $post->comments()->delete();
-        });
-    }
+{
+    static::updating(function (Post $post) {
+        if ($post->isDirty('body')) {
+            $post->summary = null;
+        }
+
+        if ($post->isDirty(['image', 'image_disk'])) {
+            $post->previousImage = [
+                'path' => $post->getOriginal('image'),
+                'disk' => $post->getOriginal('image_disk') ?: 'public',
+            ];
+        }
+    });
+
+    static::updated(function (Post $post) {
+        if ($post->previousImage && $post->previousImage['path']) {
+            Storage::disk($post->previousImage['disk'])
+                ->delete($post->previousImage['path']);
+        }
+
+        $post->previousImage = null;
+    });
+
+    static::saved(fn () => \App\Support\FeedCache::bump());
+
+    static::deleted(function (Post $post) {
+        if ($post->image) {
+            Storage::disk($post->image_disk ?: 'public')
+                ->delete($post->image);
+        }
+
+        \App\Support\FeedCache::bump();
+    });
+
+    static::deleting(function (Post $post) {
+        $post->comments()->delete();
+    });
+}
 
     protected function title(): Attribute
     {
