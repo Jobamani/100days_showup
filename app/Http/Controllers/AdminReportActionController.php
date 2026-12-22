@@ -83,6 +83,7 @@ class AdminReportActionController extends Controller
 
         DB::transaction(function () use ($request, $report, $author) {
             $author->forceFill(['banned_at' => now()])->save();
+            $author->tokens()->delete();
             $report->resolve(ReportStatus::Actioned, $request->user());
             ModerationVisibility::refresh($report->reportable);
             AuditLog::record($request->user(), AuditAction::UserBanned, [

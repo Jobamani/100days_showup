@@ -185,19 +185,30 @@ class ModerationActionsTest extends TestCase
 
     // ---- ban / unban ----
 
-    public function test_banning_the_author_closes_the_report(): void
-    {
-        $admin = $this->admin();
-        $question = Question::factory()->create();
-        $report = $this->reportOn($question);
+   public function test_banning_the_author_closes_the_report_and_revokes_api_tokens(): void
+{
+    $admin = $this->admin();
+    $question = Question::factory()->create();
+    $report = $this->reportOn($question);
 
-        $this->actingAs($admin)->post(route('admin.reports.ban', $report))->assertRedirect();
+    $token = $question->user->createToken('before-ban');
+    $tokenId = $token->accessToken->id;
 
-        $this->assertNotNull($question->user->refresh()->banned_at);
-        $report->refresh();
-        $this->assertSame(ReportStatus::Actioned, $report->status);
-        $this->assertSame($admin->id, $report->resolved_by);
-    }
+    $this->actingAs($admin)
+        ->post(route('admin.reports.ban', $report))
+        ->assertRedirect();
+
+    $this->assertNotNull($question->user->refresh()->banned_at);
+
+    $this->assertDatabaseMissing('personal_access_tokens', [
+        'id' => $tokenId,
+    ]);
+
+    $report->refresh();
+
+    $this->assertSame(ReportStatus::Actioned, $report->status);
+    $this->assertSame($admin->id, $report->resolved_by);
+}
 
     public function test_a_banned_user_is_logged_out_on_the_next_request(): void
     {
