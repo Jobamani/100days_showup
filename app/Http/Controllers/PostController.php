@@ -1,17 +1,16 @@
 <?php
 
 namespace App\Http\Controllers;
-use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-use Illuminate\Support\Facades\Cookie;
 
+use App\Http\Requests\StorePostRequest;
 use App\Models\Post;
 use App\Models\Tag;
-use Illuminate\Support\Str;
-use Illuminate\Http\Request;
-use App\Http\Requests\StorePostRequest;
 use App\Support\FeedCache;
 use App\Support\TagParser;
-
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Str;
 
 class PostController extends Controller
 {
@@ -23,13 +22,14 @@ class PostController extends Controller
 
         return view('posts.index', ['posts' => FeedCache::page($page)]);
     }
+
     public function create()
     {
         return view('posts.create');
     }
 
     public function store(StorePostRequest $request)
-    {      
+    {
         $validated = $request->validated();
         if ($request->hasFile('image')) {
             $disk = config('filesystems.media_disk');
@@ -41,10 +41,10 @@ class PostController extends Controller
         }
 
         $validated['user_id'] = auth()->id(); // hardcoded until auth exists, Week 5
-        $validated['slug'] = Str::slug($validated['title']) . '-' . uniqid();
+        $validated['slug'] = Str::slug($validated['title']).'-'.uniqid();
 
         // return view('posts.preview', ['data' => $validated]);
-        $post =Post::create($validated);
+        $post = Post::create($validated);
         // session(['last_post' => $validated]);
 
         $tagNames = TagParser::parse($validated['tags'] ?? null);
@@ -84,14 +84,22 @@ class PostController extends Controller
     {
         $post = Post::findOrFail($id);
         $this->authorize('update', $post);
+
         return view('posts.edit', ['post' => $post]);
     }
 
     public function update(StorePostRequest $request, $id)
     {
         $post = Post::findOrFail($id);
+
         $this->authorize('update', $post);
+
         $validated = $request->validated();
+
+        $tagNames = TagParser::parse($validated['tags'] ?? null);
+
+        unset($validated['tags']);
+
         if ($request->hasFile('image')) {
             $disk = config('filesystems.media_disk');
 
@@ -103,8 +111,22 @@ class PostController extends Controller
 
         $post->update($validated);
 
-        return redirect()->route('posts.show', $post->id)
-           ->with('success', 'Post updated successfully');
+        $tagIds = [];
+
+        foreach ($tagNames as $name) {
+            $tag = Tag::firstOrCreate(
+                ['slug' => Str::slug($name)],
+                ['name' => $name]
+            );
+
+            $tagIds[] = $tag->id;
+        }
+
+        $post->tags()->sync($tagIds);
+
+        return redirect()
+            ->route('posts.show', $post->id)
+            ->with('success', 'Post updated successfully');
     }
 
     public function storeComment(Request $request, $id)
@@ -136,6 +158,6 @@ class PostController extends Controller
         $post->delete();
 
         return redirect()->route('posts.create')
-           ->with('success', 'Post deleted.');
+            ->with('success', 'Post deleted.');
     }
 }
