@@ -1,10 +1,10 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "jobamani/inknest",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "A community blog and Q&A platform built with Laravel.",
     "keywords": ["laravel", "framework"],
-    "license": "MIT",
+    
     "require": {
         "php": "^8.2",
         "laravel/framework": "^12.0",
